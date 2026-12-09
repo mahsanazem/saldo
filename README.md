@@ -2,7 +2,7 @@
 
 Saldo is a read-only dashboard for viewing cryptocurrency and bank balances and transactions. It requires Node.js 22 or later and has no package dependencies.
 
-The [GitHub Pages demo](https://mahsanazem.github.io/saldo/) offers guest access to live blockchain data and a sample bank account. Run the Node.js version locally to create an account, sign in, and connect a real bank.
+The [GitHub Pages demo](https://mahsanazem.github.io/saldo/) uses a sample sign-in for live blockchain data and a sample bank account. The sample credentials are displayed on the demo sign-in page and are checked in the browser. Run the Node.js version locally to create an account, sign in, and connect a real bank.
 
 ```powershell
 node --experimental-sqlite server.mjs

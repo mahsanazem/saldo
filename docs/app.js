@@ -201,6 +201,8 @@ get('bank-disconnect').addEventListener('click', event => {
 });
 
 const authStatus = get('auth-status');
+const demoEmail = 'demo@saldo.example';
+const demoPassword = 'SaldoDemo2026';
 let registering = false;
 
 function showDashboard() {
@@ -226,6 +228,16 @@ get('auth-toggle').addEventListener('click', () => {
 
 get('auth-form').addEventListener('submit', event => {
   event.preventDefault();
+  if (isDemo) {
+    if (get('auth-email').value.trim().toLowerCase() !== demoEmail || get('auth-password').value !== demoPassword) {
+      authStatus.textContent = 'Use the sample email and password shown below.';
+      return;
+    }
+    event.currentTarget.reset();
+    authStatus.textContent = '';
+    showDashboard();
+    return;
+  }
   const action = registering ? 'register' : 'login';
   run(event.submitter, authStatus, async () => {
     await api('auth/' + action, { email: get('auth-email').value, password: get('auth-password').value });
@@ -246,11 +258,15 @@ get('auth-logout').addEventListener('click', event => {
 
 async function initAuth() {
   if (isDemo) {
-    get('auth-title').textContent = 'Try Saldo';
+    get('auth-title').textContent = 'Demo Sign In';
+    get('auth-form').hidden = false;
+    get('auth-toggle').hidden = true;
     get('demo-description').hidden = false;
-    get('demo-enter').hidden = false;
-    get('demo-enter').addEventListener('click', showDashboard);
-    get('auth-logout').textContent = 'Exit Demo';
+    get('demo-fill').addEventListener('click', () => {
+      get('auth-email').value = demoEmail;
+      get('auth-password').value = demoPassword;
+      get('auth-submit').focus();
+    });
     authStatus.textContent = '';
     return;
   }

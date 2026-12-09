@@ -18,6 +18,8 @@ header { display: flex; align-items: center; justify-content: space-between; col
 .auth-card .brand { margin: 0 0 18px; }
 .auth-card h1 { margin-bottom: 20px; }
 .auth-card button { margin: 4px 4px 0 0; }
+.demo-description { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.demo-description code { margin-inline-start: 5px; color: var(--green); }
 .message:empty { display: none; }
 .pill { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; }
 .hero { background: radial-gradient(ellipse at 10% 110%, #20565a, transparent 70%), linear-gradient(130deg,#142a36,#172534); border: 1px solid #335260; border-radius: 19px; padding: clamp(20px, 4vw, 42px); margin-bottom: 18px; }
