@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Saldo | Finance Dashboard</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <aside>
+    <a class="brand" href="./"> <span>◈</span> Saldo</a>
+    <nav aria-label="Dashboard sections">
+      <a href="#crypto" id="crypto-link"><span>₿</span> Crypto Wallet</a>
+      <a href="#bank" id="bank-link"><span>▤</span> Bank Accounts</a>
+    </nav>
+  </aside>
+  <main>
+    <header><span>Personal Finance</span><span class="pill" id="mode-label">Read-only access</span></header>
+    <section id="crypto">
+      <div class="hero"><p>Wallet</p><h1>Crypto Assets</h1><p>Enter a public wallet address to see its balance and recent transactions.</p></div>
+      <div class="grid">
+        <form id="wallet-form" class="card">
+          <h2>Look Up a Wallet</h2>
+          <label>Network<select id="network"><option value="btc">Bitcoin (BTC)</option><option value="eth">Ethereum (ETH)</option></select></label>
+          <label>Public address<input id="address" dir="ltr" spellcheck="false" autocomplete="off" required maxlength="90" placeholder="bc1…"></label>
+          <button>Look Up Wallet</button>
+        </form>
+        <div class="card balance"><h2>On-chain Balance</h2><strong id="crypto-balance" dir="ltr">—</strong><p id="crypto-source">Enter a wallet address to get started.</p></div>
+      </div>
+      <p class="message" id="crypto-status" role="status"></p>
+      <div class="card"><h2>Recent Transactions</h2><div id="crypto-history" class="rows">Look up a wallet to see its transactions.</div></div>
+    </section>
+    <section id="bank" hidden>
+      <div class="hero"><p>Open Banking</p><h1>Bank Accounts</h1><p id="bank-intro">Connect your bank to see account balances and recent activity.</p></div>
+      <div class="grid">
+        <div class="card">
+          <h2>Connect a Bank</h2>
+          <form id="banks-form"><label>Country code<input id="country" dir="ltr" value="DE" required pattern="[A-Za-z]{2}" maxlength="2"></label><button>Find Banks</button></form>
+          <form id="bank-connect" hidden><label>Bank<select id="provider" required></select></label><button>Continue to Bank</button></form>
+          <div id="bank-connected" hidden><label>Account<select id="account"></select></label><button type="button" class="secondary" id="bank-refresh">Refresh</button> <button type="button" class="secondary" id="bank-disconnect">Disconnect</button></div>
+        </div>
+        <div class="card balance"><h2>Account Balances</h2><div id="bank-balances" class="rows">No bank account connected.</div></div>
+      </div>
+      <p class="message" id="bank-status" role="status"></p>
+      <div class="card"><h2>Last 30 Days</h2><div id="bank-history" class="rows">Connect a bank account.</div></div>
+    </section>
+  </main>
+</body>
+</html>
