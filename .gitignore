@@ -3,3 +3,5 @@
 *.pem
 *.key
 node_modules/
+*.sqlite
+*.sqlite-*

@@ -8,15 +8,31 @@
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <aside>
+  <section id="auth-screen" class="auth-screen">
+    <div class="card auth-card">
+      <a class="brand" href="./"><span>◈</span> Saldo</a>
+      <h1 id="auth-title">Sign in</h1>
+      <form id="auth-form" hidden>
+        <label>Email<input id="auth-email" type="email" autocomplete="username" maxlength="254" required></label>
+        <label>Password<input id="auth-password" type="password" autocomplete="current-password" minlength="12" maxlength="256" required></label>
+        <button id="auth-submit">Sign In</button>
+        <button id="auth-toggle" class="secondary" type="button">Create an Account</button>
+      </form>
+      <p id="demo-description" hidden>Explore live crypto lookups and a sample bank account.</p>
+      <button id="demo-enter" hidden>Enter Demo</button>
+      <p id="auth-status" class="message" role="status">Loading…</p>
+    </div>
+  </section>
+  <aside id="dashboard-nav" hidden>
     <a class="brand" href="./"> <span>◈</span> Saldo</a>
     <nav aria-label="Dashboard sections">
       <a href="#crypto" id="crypto-link"><span>₿</span> Crypto Wallet</a>
       <a href="#bank" id="bank-link"><span>▤</span> Bank Accounts</a>
     </nav>
   </aside>
-  <main>
-    <header><span>Personal Finance</span><span class="pill" id="mode-label">Read-only access</span></header>
+  <main id="dashboard" hidden>
+    <header><span>Personal Finance</span><div class="header-actions"><span class="pill" id="mode-label">Read-only access</span><button class="secondary" id="auth-logout" type="button">Sign Out</button></div></header>
+    <p id="logout-status" class="message" role="status"></p>
     <section id="crypto">
       <div class="hero"><p>Wallet</p><h1>Crypto Assets</h1><p>Enter a public wallet address to see its balance and recent transactions.</p></div>
       <div class="grid">

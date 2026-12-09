@@ -2,13 +2,13 @@
 
 Saldo is a read-only dashboard for viewing cryptocurrency and bank balances and transactions. It requires Node.js 22 or later and has no package dependencies.
 
-The [GitHub Pages demo](https://mahsanazem.github.io/saldo/) uses live blockchain data and a sample bank account. To connect a real bank, run the Node.js version locally.
+The [GitHub Pages demo](https://mahsanazem.github.io/saldo/) offers guest access to live blockchain data and a sample bank account. Run the Node.js version locally to create an account, sign in, and connect a real bank.
 
 ```powershell
-node server.mjs
+node --experimental-sqlite server.mjs
 ```
 
-Open http://127.0.0.1:4173/.
+Open http://127.0.0.1:4173/ and choose **Create an Account**. The server creates `saldo.sqlite` automatically to store accounts and sign-in sessions. It stores salted password hashes and hashed session tokens. Set `SALDO_DB_PATH` before starting the server to choose another database location. The server listens on the local loopback address.
 
 ## Crypto Wallet
 
@@ -22,7 +22,7 @@ Register an application with [Enable Banking](https://enablebanking.com/docs/api
 $env:BANK_APP_ID = 'application-id'
 $env:BANK_KEY_FILE = 'C:\path\to\key.pem'
 $env:BANK_REDIRECT_URL = 'http://127.0.0.1:4173/bank/callback'
-node server.mjs
+node --experimental-sqlite server.mjs
 ```
 
 If the provider requires an HTTPS callback, use a registered HTTPS URL that redirects the browser to the local callback and preserves its query parameters. In Bank Accounts, enter your country code, choose a bank, and authorize access through the bank. Saldo displays the balances the bank provides and up to 25 transactions from the first page of the past 30 days.

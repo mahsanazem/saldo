@@ -12,6 +12,13 @@ nav a[aria-current] { background: #263745; color: #fff; }
 nav span { width: 20px; text-align: center; font-size: 19px; }
 main { width: min(1120px, 100%); margin: 0 auto; padding: 24px clamp(16px, 4vw, 52px) 48px; }
 header { display: flex; align-items: center; justify-content: space-between; color: var(--muted); margin-bottom: 22px; font-size: .92rem; }
+.header-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.auth-screen { grid-column: 1 / -1; display: grid; place-items: center; min-height: 100vh; padding: 20px; background: radial-gradient(ellipse at 42% 25%, #1c3e45, transparent 56%); }
+.auth-card { width: min(100%, 430px); padding: clamp(22px, 5vw, 36px); }
+.auth-card .brand { margin: 0 0 18px; }
+.auth-card h1 { margin-bottom: 20px; }
+.auth-card button { margin: 4px 4px 0 0; }
+.message:empty { display: none; }
 .pill { border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; }
 .hero { background: radial-gradient(ellipse at 10% 110%, #20565a, transparent 70%), linear-gradient(130deg,#142a36,#172534); border: 1px solid #335260; border-radius: 19px; padding: clamp(20px, 4vw, 42px); margin-bottom: 18px; }
 .hero p:first-child { color: var(--green); font-weight: bold; }

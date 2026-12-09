@@ -1,4 +1,5 @@
 import { cryptoWallet } from './docs/crypto.mjs';
+import { authenticate, loginSession, logout } from './auth.mjs';
 import { createServer } from 'node:http';
 import { randomUUID, sign } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -66,14 +67,36 @@ createServer(async (req, res) => {
     if (req.headers.host !== new URL(origin).host) return json({ error: 'Invalid server address.' }, 403);
     if (req.method === 'POST' && req.headers.origin !== origin) return json({ error: 'Invalid request origin.' }, 403);
     const { pathname, searchParams } = new URL(req.url, origin);
-    const sid = /(?:^|; )saldo=([a-f0-9-]+)(?:;|$)/.exec(req.headers.cookie || '')?.[1];
     const now = Date.now();
-    for (const [id, entry] of sessions) if (entry.expires <= now) sessions.delete(id);
-    const session = sessions.get(sid);
     if (req.method === 'GET' && Object.hasOwn(files, pathname)) {
       const [file, type] = files[pathname];
       res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' });
       return res.end(await readFile(new URL('./docs/' + file, import.meta.url)));
+    }
+    const auth = loginSession(req, now);
+    const sid = auth?.id;
+    for (const [id, entry] of sessions) if (entry.expires <= now) sessions.delete(id);
+    const session = sessions.get(sid);
+    if (req.method === 'GET' && pathname === '/api/auth/session') {
+      return json({ email: auth?.email || null });
+    }
+    if (req.method === 'POST' && ['/api/auth/register', '/api/auth/login'].includes(pathname)) {
+      const loginCookie = await authenticate(await jsonBody(req), pathname.split('/').pop(), auth, now);
+      sessions.delete(sid);
+      res.setHeader('Set-Cookie', loginCookie);
+      return json({ signedIn: true });
+    }
+    if (req.method === 'POST' && pathname === '/api/auth/logout') {
+      sessions.delete(sid);
+      res.setHeader('Set-Cookie', logout(auth));
+      return json({ signedOut: true });
+    }
+    if (!auth) {
+      if (pathname === '/bank/callback') {
+        res.writeHead(303, { Location: '/?bank=failed#bank' });
+        return res.end();
+      }
+      fail(401, 'Sign in to continue.');
     }
     if (req.method === 'GET' && pathname === '/api/crypto') {
       return json(await cryptoWallet(searchParams.get('network'), searchParams.get('address') || '', upstream));
@@ -96,10 +119,7 @@ createServer(async (req, res) => {
         aspsp: { name, country }, state, redirect_url: callback, psu_type: 'personal',
       });
       if (new URL(data.url).protocol !== 'https:') fail(502, 'Invalid bank authorization URL.');
-      if (session) sessions.delete(sid);
-      const id = randomUUID();
-      sessions.set(id, { state, name, expires: now + 600000 });
-      res.setHeader('Set-Cookie', `saldo=${id}; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400`);
+      sessions.set(sid, { state, name, expires: now + 600000 });
       return json({ url: data.url });
     }
     if (req.method === 'GET' && pathname === '/bank/callback') {
@@ -141,11 +161,11 @@ createServer(async (req, res) => {
     }
     if (req.method === 'POST' && pathname === '/api/bank/disconnect') {
       sessions.delete(sid);
-      res.setHeader('Set-Cookie', 'saldo=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
       return json({ disconnected: true });
     }
     return json({ error: 'Page not found.' }, 404);
   } catch (error) {
+    if (!error.status) console.error(error);
     if (!res.headersSent) return json({ error: error.status ? error.message : 'A server error occurred.' }, error.status || 500);
     res.end();
   }

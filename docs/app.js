@@ -171,8 +171,6 @@ if (isDemo) {
     const date = new Date(Date.now() - tx.daysAgo * 86400000);
     row(bankHistory, tx.label, amount(tx.value, 'EUR'), rowDetail(date, 'Sample'));
   }
-} else {
-  initBank();
 }
 get('account').addEventListener('change', () => { bankStatus.textContent = ''; loadAccount(); });
 get('bank-refresh').addEventListener('click', () => { bankStatus.textContent = ''; loadAccount(); });
@@ -201,3 +199,73 @@ get('bank-disconnect').addEventListener('click', event => {
     location.reload();
   });
 });
+
+const authStatus = get('auth-status');
+let registering = false;
+
+function showDashboard() {
+  get('auth-screen').hidden = true;
+  get('dashboard-nav').hidden = false;
+  get('dashboard').hidden = false;
+}
+
+function showSignIn() {
+  get('auth-screen').hidden = false;
+  get('dashboard-nav').hidden = true;
+  get('dashboard').hidden = true;
+}
+
+get('auth-toggle').addEventListener('click', () => {
+  registering = !registering;
+  get('auth-title').textContent = registering ? 'Create an Account' : 'Sign in';
+  get('auth-submit').textContent = registering ? 'Create Account' : 'Sign In';
+  get('auth-toggle').textContent = registering ? 'Back to Sign In' : 'Create an Account';
+  get('auth-password').autocomplete = registering ? 'new-password' : 'current-password';
+  authStatus.textContent = '';
+});
+
+get('auth-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const action = registering ? 'register' : 'login';
+  run(event.submitter, authStatus, async () => {
+    await api('auth/' + action, { email: get('auth-email').value, password: get('auth-password').value });
+    location.reload();
+  });
+});
+
+get('auth-logout').addEventListener('click', event => {
+  if (isDemo) {
+    showSignIn();
+    return;
+  }
+  run(event.currentTarget, get('logout-status'), async () => {
+    await api('auth/logout', {});
+    location.replace('./');
+  });
+});
+
+async function initAuth() {
+  if (isDemo) {
+    get('auth-title').textContent = 'Try Saldo';
+    get('demo-description').hidden = false;
+    get('demo-enter').hidden = false;
+    get('demo-enter').addEventListener('click', showDashboard);
+    get('auth-logout').textContent = 'Exit Demo';
+    authStatus.textContent = '';
+    return;
+  }
+  try {
+    const data = await api('auth/session');
+    if (data.email) {
+      showDashboard();
+      await initBank();
+    } else {
+      get('auth-form').hidden = false;
+    }
+    authStatus.textContent = '';
+  } catch {
+    authStatus.textContent = 'Could not reach the server. Reload to try again.';
+  }
+}
+
+initAuth();
